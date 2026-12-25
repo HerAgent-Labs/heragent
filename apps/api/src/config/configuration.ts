@@ -1,7 +1,7 @@
 export default () => ({
   app: {
     name: process.env.APP_NAME || 'HerAgent API',
-    version: process.env.APP_VERSION || '0.1.0',
+    version: process.env.APP_VERSION || '0.2.0',
     environment: process.env.NODE_ENV || 'development',
     port: Number(process.env.PORT || 4000),
   },

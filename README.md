@@ -1,142 +1,134 @@
 # HerAgent
 
-**An open-source, AI-powered business assistant for entrepreneurs, built with specialized AI agents and Stellar..**
+**Open-source business-agent tooling for entrepreneurs, with verifiable execution receipts on Stellar.**
 
-HerAgent aims to help entrepreneurs manage and grow their businesses through practical AI-assisted workflows for finance, marketing, customer support, business planning, and operations.
+HerAgent is building permission-aware business assistants for finance, marketing, customer support and operations. Its first implemented vertical slice is a **Stellar native-payment report and receipt workflow**. Entrepreneurs can review direct XLM payment records, compute exact movement totals, approve the reviewed report locally, and prepare a salted evidence commitment for publication by a trusted issuer to a Soroban contract.
 
-Our goal is to make capable business automation more accessible while keeping entrepreneurs in control of consequential decisions. Stellar and Soroban will support verifiable execution receipts, allowing selected execution evidence to be verified without publishing private business data on-chain.
+The receipt design separates private business data from public attestation. An independent verifier with the original bundle, expected contract and issuer can recompute the commitment and compare all fields on Stellar.
 
-> **Project status:** Early foundation — active development. Some features described below are planned and are not yet implemented. APIs, interfaces, and architecture may evolve as the project develops.
+> **Status: v0.2 development prototype.** Local finance workflow, Next.js interface, NestJS preview endpoint, Horizon importer and Stellar CLI adapter are implemented. Rust contract tests, WASM build and live Testnet deployment must be verified before claiming a confirmed on-chain demonstration. No AI model, payments, custody, database tenancy, production approval service, or marketing/support agents are implemented.
 
-## Why HerAgent?
+## Try the working workflow
 
-Entrepreneurs often manage finances, customer relationships, marketing, and daily operations across disconnected tools. HerAgent aims to bring these workflows together through specialized AI agents, reusable integrations, and permission-controlled actions.
+Requirements: Node.js 22+ (24 LTS recommended), pnpm 10.28.2, Git. Rust and Stellar CLI are required only for contract work and Testnet publication.
 
-The project is being designed for an international audience, with web and mobile experiences and an architecture that supports contributions from developers across different backgrounds.
-
-## Planned capabilities
-
-- **Finance Agent:** Organize business transactions, categorize records, and produce summaries from verified business data.
-- **Marketing Agent:** Help draft campaigns, product descriptions, promotional content, and content calendars.
-- **Customer Support Agent:** Assist with customer enquiries, conversation summaries, and response drafts.
-- **Business Planning Agent:** Help entrepreneurs develop business plans, budgets, and growth strategies.
-- **Operations Agent:** Support task management, reminders, and repeatable workflows.
-- **Verifiable execution receipts:** Use Stellar and Soroban to anchor selected execution evidence for independent verification.
-
-These are planned capabilities, not a claim that every agent or blockchain feature is already available.
-
-## Core design principles
-
-- **Human control:** Sensitive or consequential actions require explicit authorization and approval.
-- **Security and privacy:** Enforce server-side permissions and business-workspace isolation. Keep sensitive business information off-chain.
-- **Verifiability:** Design execution receipts so selected results can be independently checked without exposing private records.
-- **Provider flexibility:** Keep AI providers and external integrations replaceable.
-- **Reliable execution:** Design long-running jobs with validation, retries, idempotency, and auditable outcomes.
-- **Open collaboration:** Maintain clear documentation, scoped issues, tests, and contributor-friendly development workflows.
-- **Accessibility:** Build toward responsive web and mobile experiences that work for entrepreneurs with different needs and resources.
-
-## Planned technical architecture
-
-| Area | Planned technology |
-|---|---|
-| Web application | Next.js, React, TypeScript, Tailwind CSS |
-| Mobile application | Expo, React Native, TypeScript |
-| Backend API | NestJS, TypeScript, REST, OpenAPI |
-| Data storage | PostgreSQL and Prisma |
-| Background execution | Worker process and queue |
-| AI orchestration | Provider-agnostic model integration and typed tools |
-| Smart contracts | Rust and Soroban |
-| Blockchain network | Stellar Testnet during initial development |
-| Repository | pnpm workspace and Turborepo |
-| Quality | Automated tests and GitHub Actions |
-
-The backend will initially use a modular-monolith architecture to keep development and operations manageable. Components will be separated into independently maintainable modules without introducing premature microservices.
-
-## Repository structure
-
-```text
-heragent/
-├── apps/
-│   ├── web/                 # Planned web application
-│   ├── mobile/              # Planned mobile application
-│   ├── api/                 # NestJS backend
-│   └── worker/              # Planned background execution
-├── packages/                # Shared code and contracts
-├── contracts/
-│   └── execution-receipts/  # Planned Soroban receipt contract
-├── services/
-│   └── stellar-indexer/     # Planned Stellar indexing service
-├── docs/
-│   ├── architecture/
-│   ├── product/
-│   └── security/
-├── infra/
-├── scripts/
-├── CONTRIBUTING.md
-├── SECURITY.md
-└── LICENSE
-```
-
-The repository is being built incrementally. Directory presence does not necessarily mean that a component is implemented or production-ready.
-
-## Getting started
-
-### Prerequisites
-
-- Git
-- Node.js 22 or newer
-- Corepack
-- pnpm 10
-- Docker Desktop when local database and queue services are introduced
-- Rust and Stellar CLI when working on Soroban contracts
-
-### Clone and install
+### No installation required for the sample or core tests
 
 ```bash
-git clone https://github.com/HerAgent-Labs/heragent.git
-cd heragent
-
-corepack enable
-corepack prepare pnpm@10.28.2 --activate
-pnpm install
+node scripts/finance.mjs preview packages/agent-core/fixtures/synthetic-statement.json
+node --test packages/agent-core/test/*.test.mjs services/stellar-indexer/test/*.test.mjs
 ```
 
-Use the package-manager version declared in the root `package.json` if it changes.
+The deliberately synthetic example summarizes three direct native payments:
 
-### Development status
+| Metric | Result |
+| --- | ---: |
+| Received (2 payments) | 130.0000000 XLM |
+| Sent (1 payment) | 35.1250000 XLM |
+| Net movement | 94.8750000 XLM |
 
-The repository foundation and initial NestJS API scaffold have been established. Further setup instructions, environment configuration, database integration, testing commands, and application-specific workflows will be documented as those components become operational.
+These are totals of supplied payments, not account balance, accounting profit, or proof of a complete ledger history.
 
-Do not put production secrets, API keys, wallet secrets, or private business data in the repository.
+### Web and API
+
+```bash
+corepack enable
+corepack prepare pnpm@10.28.2 --activate
+pnpm install --frozen-lockfile
+pnpm dev:web
+```
+
+Visit http://localhost:3000, review the preloaded sample, approve the report, and export a private receipt bundle. Import the bundle into the local integrity checker. Importing new data invalidates previous review and approval. The browser calculates locally; it does not send the statement to the API or ask for wallet keys.
+
+In another terminal, run `pnpm dev:api`. The local API is bound to loopback by default. Its stateless preview endpoint is suitable for local integration development; it has no multi-tenant authentication or abuse protection yet. Do not expose it publicly or transfer real business records through an untrusted server.
+
+```bash
+curl -X POST http://localhost:4000/api/v1/finance/preview \
+  -H "Content-Type: application/json" \
+  --data-binary @packages/agent-core/fixtures/synthetic-statement.json
+```
+
+Health: `GET /api/v1/health`. OpenAPI: http://localhost:4000/api/docs.
+
+### Prepare a receipt from the CLI
+
+```bash
+mkdir -p private
+node scripts/finance.mjs approve packages/agent-core/fixtures/synthetic-statement.json private/receipt.json --approve
+node scripts/finance.mjs check private/receipt.json
+```
+
+The first command creates a private bundle without contacting a blockchain; the second recomputes it. For a real Testnet account use the bounded Horizon importer:
+
+```bash
+node scripts/finance.mjs import YOUR_TESTNET_G_ADDRESS private/statement.json
+node scripts/finance.mjs preview private/statement.json
+node scripts/finance.mjs approve private/statement.json private/live-receipt.json --approve
+```
+
+See [Testnet deployment and verification](docs/deployment/STELLAR_TESTNET.md) for deploying the contract, authorizing a named CLI issuer, publishing the same bundle and verifying it without sending a transaction.
+
+## Why Stellar matters here
+
+- The finance workflow consumes successful direct native payment operations from Horizon Testnet. It validates Stellar account addresses and handles 7-decimal amounts with integer stroops rather than floating point.
+- Soroban is the shared registry of commitments. Issuer authorization, unique receipt IDs, public receipt events and verification of expected issuer and all hash fields are contract-level rules.
+- The registry does not contain the business statement, amounts, transaction hashes or private salt. It proves consistency with an issuer's recorded commitment; it does not prove the statement is truthful, complete or generated by AI.
+
+```mermaid
+flowchart LR
+    A[Horizon Testnet or supplied JSON] --> B[Strict input validation]
+    B --> C[Deterministic XLM summary]
+    C --> D[Explicit local review and approval]
+    D --> E[Private salted receipt bundle]
+    E --> F[Named Stellar CLI issuer]
+    F --> G[Soroban commitment registry]
+    E --> H[Independent verifier]
+    G --> H
+```
+
+## What is implemented?
+
+| Component | Current capability |
+| --- | --- |
+| `packages/agent-core` | Shared validation, exact arithmetic, normalized report, domain-separated SHA-256, private bundle verification |
+| `services/stellar-indexer` | Bounded read-only Horizon importer; Testnet-only CLI adapter with preflight, duplicate/conflict checks and post-publication verification |
+| `apps/web` | Responsive review, approval, private bundle export and integrity check |
+| `apps/api` | Health and stateless preview API |
+| `contracts/execution-receipts` | Atomic constructor, administrator-managed issuer registry, immutable receipts, full commitment verification and receipt events; requires Rust/Testnet validation |
+| GitHub Actions | Core tests, API build and native smoke tests, web build, locked Rust test job |
+
+## Checks
+
+```bash
+pnpm check:structure
+pnpm test
+pnpm --filter api build
+node --test apps/api/test/*.test.mjs
+pnpm test:api-smoke
+pnpm --filter web build
+cd contracts/execution-receipts
+cargo test --locked
+stellar contract build
+```
+
+The root pnpm lockfile is the canonical JS lockfile. [Review evidence and remaining gates](docs/testing/REVIEW_EVIDENCE.md) distinguish locally passed tests from unrun network checks.
 
 ## Documentation
 
-- [Architecture decisions](docs/architecture/ADR-001-FOUNDATION.md)
+- [Receipt protocol, threats and limits](docs/blockchain/RECEIPT_PROTOCOL.md)
+- [Deploy and verify on Stellar Testnet](docs/deployment/STELLAR_TESTNET.md)
+- [Contributor roadmap](docs/product/NEXT_MILESTONES.md)
 - [Product direction](docs/product/PRODUCT_DIRECTION.md)
+- [Architecture decision record](docs/architecture/ADR-001-FOUNDATION.md)
 - [Security and privacy principles](docs/security/SECURITY_AND_PRIVACY.md)
-- [Contributing guide](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-- [Code of conduct](CODE_OF_CONDUCT.md)
-
-## Contributing
-
-Contributions are welcome as the project develops. Areas of planned work include backend APIs, agent tooling, test coverage, security, documentation, frontend and mobile foundations, and Stellar/Soroban integration.
-
-Please review [CONTRIBUTING.md](CONTRIBUTING.md) and the repository's open issues before starting work. Prefer scoped changes with clear acceptance criteria and tests where applicable.
+- [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## Roadmap
 
-1. Establish repository standards, developer tooling, and CI.
-2. Build the API foundation, configuration, validation, and persistence.
-3. Implement business workspaces and core domain services.
-4. Introduce the agent execution lifecycle, typed tools, and approval controls.
-5. Develop and evaluate the initial specialized agents.
-6. Implement and test verifiable execution receipts on Stellar Testnet.
-7. Build and integrate the web and mobile experiences.
-8. Improve reliability, security, documentation, and contributor onboarding.
+The wider vision remains AI-powered assistance for entrepreneurs. Next work will strengthen verification provenance and archival handling, persistent workspace authorization, approval binding, asset-aware reporting and provider-agnostic AI tool execution. Marketing, support, planning, operations and mobile are future modules, not current features.
 
-Milestones may change as implementation and testing provide evidence for better decisions.
+See the scoped [contributor roadmap](docs/product/NEXT_MILESTONES.md). Contributions should solve real issues with tests and clear acceptance criteria.
 
 ## License
 
-HerAgent is licensed under the [Apache License 2.0](LICENSE), subject to the licensing terms of its dependencies and third-party assets.
+Apache License 2.0. See [LICENSE](LICENSE).

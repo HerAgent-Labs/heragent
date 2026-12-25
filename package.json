@@ -1,6 +1,6 @@
 {
   "name": "heragent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Open-source AI-powered business assistant with verifiable Stellar execution receipts.",
   "license": "Apache-2.0",
@@ -9,7 +9,13 @@
   },
   "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "check:structure": "node scripts/check-structure.mjs"
+    "check:structure": "node scripts/check-structure.mjs",
+    "test": "node --test packages/agent-core/test/*.test.mjs services/stellar-indexer/test/*.test.mjs",
+    "finance": "node scripts/finance.mjs",
+    "test:api-smoke": "node scripts/api-smoke.mjs",
+    "build": "pnpm --filter api build && pnpm --filter web build",
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api start:dev"
   },
   "devDependencies": {
     "turbo": "^2.5.0"

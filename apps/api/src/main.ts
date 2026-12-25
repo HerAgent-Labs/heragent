@@ -41,8 +41,7 @@ async function bootstrap() {
     .setDescription(
       'API documentation for the HerAgent AI-powered business assistant.',
     )
-    .setVersion(configService.get<string>('app.version') || '0.1.0')
-    .addBearerAuth()
+    .setVersion(configService.get<string>('app.version') || '0.2.0')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
@@ -52,7 +51,7 @@ async function bootstrap() {
   // Start server
   const port = configService.get<number>('app.port') || 4000;
 
-  await app.listen(port);
+  await app.listen(port, process.env.HOST || '127.0.0.1');
 
   console.log(`HerAgent API running on http://localhost:${port}`);
   console.log(`Swagger documentation: http://localhost:${port}/api/docs`);

@@ -1,5 +1,7 @@
 # Product Direction
 
+**v0.2:** The first implemented capability is the deterministic Stellar native-payment finance report and execution receipt workflow. The AI-backed agents described here remain planned. See the [receipt protocol](../blockchain/RECEIPT_PROTOCOL.md).
+
 ## Vision
 
 HerAgent is an open-source AI-powered business assistant that helps entrepreneurs operate and grow their businesses through specialized, permissioned agents.
