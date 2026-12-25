@@ -8,6 +8,13 @@ The receipt design separates private business data from public attestation. An i
 
 > **Status: v0.2 development prototype.** Local finance workflow, Next.js interface, NestJS preview endpoint, Horizon importer and Stellar CLI adapter are implemented. The application and Soroban CI jobs pass, and the execution receipt workflow has been demonstrated on Stellar Testnet. See the [public review evidence](docs/testing/REVIEW_EVIDENCE.md). No AI model, payments, custody, database tenancy, production approval service, or marketing/support agents are implemented.
 
+## Live Demo
+
+Explore HerAgent's working Stellar finance reporting
+and execution receipt workflow.
+
+[Launch HerAgent](https://her-agent.vercel.app/)
+
 ## Try the working workflow
 
 Requirements: Node.js 22+ (24 LTS recommended), pnpm 10.28.2, Git. Rust and Stellar CLI are required only for contract work and Testnet publication.
