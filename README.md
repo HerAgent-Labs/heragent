@@ -6,7 +6,7 @@ HerAgent is building permission-aware business assistants for finance, marketing
 
 The receipt design separates private business data from public attestation. An independent verifier with the original bundle, expected contract and issuer can recompute the commitment and compare all fields on Stellar.
 
-> **Status: v0.2 development prototype.** Local finance workflow, Next.js interface, NestJS preview endpoint, Horizon importer and Stellar CLI adapter are implemented. Rust contract tests, WASM build and live Testnet deployment must be verified before claiming a confirmed on-chain demonstration. No AI model, payments, custody, database tenancy, production approval service, or marketing/support agents are implemented.
+> **Status: v0.2 development prototype.** Local finance workflow, Next.js interface, NestJS preview endpoint, Horizon importer and Stellar CLI adapter are implemented. The application and Soroban CI jobs pass, and the execution receipt workflow has been demonstrated on Stellar Testnet. See the [public review evidence](docs/testing/REVIEW_EVIDENCE.md). No AI model, payments, custody, database tenancy, production approval service, or marketing/support agents are implemented.
 
 ## Try the working workflow
 
@@ -94,7 +94,7 @@ flowchart LR
 | `services/stellar-indexer` | Bounded read-only Horizon importer; Testnet-only CLI adapter with preflight, duplicate/conflict checks and post-publication verification |
 | `apps/web` | Responsive review, approval, private bundle export and integrity check |
 | `apps/api` | Health and stateless preview API |
-| `contracts/execution-receipts` | Atomic constructor, administrator-managed issuer registry, immutable receipts, full commitment verification and receipt events; requires Rust/Testnet validation |
+| `contracts/execution-receipts` | Atomic constructor, administrator-managed issuer registry, immutable receipts, full commitment verification and receipt events; deployed and demonstrated on Testnet |
 | GitHub Actions | Core tests, API build and native smoke tests, web build, locked Rust test job |
 
 ## Checks
@@ -111,7 +111,7 @@ cargo test --locked
 stellar contract build
 ```
 
-The root pnpm lockfile is the canonical JS lockfile. [Review evidence and remaining gates](docs/testing/REVIEW_EVIDENCE.md) distinguish locally passed tests from unrun network checks.
+The root pnpm lockfile is the canonical JS lockfile. [Review evidence and remaining gates](docs/testing/REVIEW_EVIDENCE.md) document completed local tests, CI, Testnet evidence and remaining limitations.
 
 ## Documentation
 

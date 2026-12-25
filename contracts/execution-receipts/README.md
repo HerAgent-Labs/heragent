@@ -22,4 +22,4 @@ cargo test --locked
 stellar contract build
 ```
 
-Follow [the deployment walkthrough](../../docs/deployment/STELLAR_TESTNET.md) and [receipt protocol](../../docs/blockchain/RECEIPT_PROTOCOL.md). The application build does not validate Rust. Contract host tests and Testnet deployment must be run before claiming on-chain readiness. Persistent entries can be archived; production TTL/restoration monitoring is outstanding.
+Follow [the deployment walkthrough](../../docs/deployment/STELLAR_TESTNET.md) and [receipt protocol](../../docs/blockchain/RECEIPT_PROTOCOL.md). The application build does not validate Rust. Contract host tests have passed in CI, and the receipt registry has been deployed and demonstrated on Testnet. See the [deployment evidence](../../docs/testing/REVIEW_EVIDENCE.md). Persistent entries can be archived; production TTL/restoration monitoring is outstanding.
