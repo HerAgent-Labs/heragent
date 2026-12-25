@@ -37,3 +37,8 @@ Thumbs.db
 
 # Rust / Soroban
 target/
+
+# Local Stellar CLI configuration and private receipt data
+.stellar/
+.soroban/
+private/

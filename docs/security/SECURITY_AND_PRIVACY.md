@@ -1,5 +1,7 @@
 # HerAgent Security and Privacy
 
+**v0.2 scope:** Implemented controls include strict direct payment validation, explicit local review, salted commitments and the Soroban issuer model. Local approval is not authenticated tenancy or production approval. See the [receipt protocol](../blockchain/RECEIPT_PROTOCOL.md) for limitations and [review gates](../testing/REVIEW_EVIDENCE.md) for verification status.
+
 **Status:** Initial security baseline  
 **Applies to:** HerAgent applications, APIs, workers, AI agents, shared packages, infrastructure, and Stellar/Soroban integrations  
 **Last updated:** November 6, 2026

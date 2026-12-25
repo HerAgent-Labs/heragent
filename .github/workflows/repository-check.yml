@@ -2,25 +2,42 @@ name: Repository checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  foundation:
-    name: Validate repository foundation
+  application:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:structure
+      - run: pnpm test
+      - run: pnpm --filter api build
+      - run: node --test apps/api/test/*.test.mjs
+      - run: pnpm test:api-smoke
+      - run: pnpm --filter web build
 
-      - name: Validate structure
-        run: node scripts/check-structure.mjs
+  soroban:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/execution-receipts
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust stable
+        run: rustup update stable && rustup default stable
+      - name: Run locked contract tests
+        run: cargo test --locked
+        env:
+          CARGO_BUILD_JOBS: 2

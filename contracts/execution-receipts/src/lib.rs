@@ -7,7 +7,7 @@ mod types;
 #[cfg(test)]
 mod test;
 
-use soroban_sdk::{contract, contractimpl, Address, BytesN, Env};
+use soroban_sdk::{contract, contractevent, contractimpl, Address, BytesN, Env};
 
 use errors::ContractError;
 use storage::{
@@ -16,22 +16,32 @@ use storage::{
 };
 use types::Receipt;
 
+#[contractevent]
+pub struct ReceiptRegistered {
+    #[topic]
+    pub receipt_id: BytesN<32>,
+    pub issuer: Address,
+    pub result_hash: BytesN<32>,
+    pub agent_ref_hash: BytesN<32>,
+}
+
 #[contract]
 pub struct ExecutionReceipts;
 
 #[contractimpl]
 impl ExecutionReceipts {
-    /// Initialize the contract with an administrator.
-    pub fn initialize(env: Env, admin: Address) -> Result<(), ContractError> {
-        if get_admin(&env).is_some() {
-            return Err(ContractError::AlreadyInitialized);
-        }
-
+    /// Set the administrator atomically at deployment. No public initializer.
+    pub fn __constructor(env: Env, admin: Address) {
         admin.require_auth();
-
         set_admin(&env, &admin);
+    }
 
-        Ok(())
+    pub fn admin(env: Env) -> Option<Address> {
+        get_admin(&env)
+    }
+
+    pub fn issuer_authorized(env: Env, issuer: Address) -> bool {
+        is_issuer_authorized(&env, &issuer)
     }
 
     /// Authorize an account to register execution receipts.
@@ -82,6 +92,11 @@ impl ExecutionReceipts {
             return Err(ContractError::ReceiptAlreadyExists);
         }
 
+        let zero = BytesN::from_array(&env, &[0; 32]);
+        if receipt_id == zero || result_hash == zero || agent_ref_hash == zero {
+            return Err(ContractError::InvalidCommitment);
+        }
+
         let receipt = Receipt {
             receipt_id,
             result_hash,
@@ -91,6 +106,12 @@ impl ExecutionReceipts {
         };
 
         set_receipt(&env, &receipt);
+        ReceiptRegistered {
+            receipt_id: receipt.receipt_id.clone(),
+            issuer: receipt.issuer.clone(),
+            result_hash: receipt.result_hash.clone(),
+            agent_ref_hash: receipt.agent_ref_hash.clone(),
+        }.publish(&env);
 
         Ok(())
     }
@@ -100,10 +121,31 @@ impl ExecutionReceipts {
         load_receipt(&env, &receipt_id)
     }
 
+    /// Explicit boolean existence check for CLI preflight (no Option decoding).
+    pub fn receipt_exists(env: Env, receipt_id: BytesN<32>) -> bool {
+        load_receipt(&env, &receipt_id).is_some()
+    }
+
     /// Verify a result hash against a registered receipt.
     pub fn verify_receipt(env: Env, receipt_id: BytesN<32>, result_hash: BytesN<32>) -> bool {
         match load_receipt(&env, &receipt_id) {
             Some(receipt) => receipt.result_hash == result_hash,
+            None => false,
+        }
+    }
+    /// Verify all public commitment fields and the independently expected issuer.
+    /// Revocation affects future writes, not historical attestations.
+    pub fn verify_full_receipt(
+        env: Env,
+        issuer: Address,
+        receipt_id: BytesN<32>,
+        result_hash: BytesN<32>,
+        agent_ref_hash: BytesN<32>,
+    ) -> bool {
+        match load_receipt(&env, &receipt_id) {
+            Some(receipt) => receipt.issuer == issuer
+                && receipt.result_hash == result_hash
+                && receipt.agent_ref_hash == agent_ref_hash,
             None => false,
         }
     }

@@ -1,23 +1,25 @@
-# Soroban Project
+# Execution receipts — Soroban
 
-## Project Structure
+Registry for privacy-preserving commitments issued by authorized accounts.
 
-This repository uses the recommended structure for a Soroban project:
+| Function | Behavior |
+| --- | --- |
+| `__constructor(admin)` | Atomically records the authenticated administrator at deployment |
+| `admin()` | Reads administrator address |
+| `register_issuer(issuer)` | Administrator authorizes an issuer |
+| `revoke_issuer(issuer)` | Administrator revokes future writes |
+| `issuer_authorized(issuer)` | Reads current authorization |
+| `register_receipt(issuer, receipt_id, result_hash, agent_ref_hash)` | Authorized issuer signs; rejects duplicate IDs and zero commitments; stores receipt and publishes event |
+| `get_receipt(receipt_id)` | Returns public receipt or none |
+| `receipt_exists(receipt_id)` | Boolean existence check for conflict detection |
+| `verify_receipt(receipt_id, result_hash)` | Legacy hash-only check |
+| `verify_full_receipt(issuer, receipt_id, result_hash, agent_ref_hash)` | Compares all public fields and expected issuer |
 
-```text
-.
-├── contracts
-│   └── hello_world
-│       ├── src
-│       │   ├── lib.rs
-│       │   └── test.rs
-│       └── Cargo.toml
-├── Cargo.toml
-├── AGENTS.md
-└── README.md
+No payment, custody or upgrade APIs. The previous public initializer is intentionally removed; use a **new deployment**.
+
+```bash
+cargo test --locked
+stellar contract build
 ```
 
-- New Soroban contracts can be put in `contracts`, each in their own directory. There is already a `hello_world` contract in there to get you started.
-- If you initialized this project with any other example contracts via `--with-example`, those contracts will be in the `contracts` directory as well.
-- Contracts should have their own `Cargo.toml` files that rely on the top-level `Cargo.toml` workspace for their dependencies.
-- Frontend libraries can be added to the top-level directory as well. If you initialized this project with a frontend template via `--frontend-template` you will have those files already included.
+Follow [the deployment walkthrough](../../docs/deployment/STELLAR_TESTNET.md) and [receipt protocol](../../docs/blockchain/RECEIPT_PROTOCOL.md). The application build does not validate Rust. Contract host tests and Testnet deployment must be run before claiming on-chain readiness. Persistent entries can be archived; production TTL/restoration monitoring is outstanding.

@@ -11,4 +11,5 @@ pub enum ContractError {
     IssuerAlreadyAuthorized = 5,
     ReceiptAlreadyExists = 6,
     ReceiptNotFound = 7,
+    InvalidCommitment = 8,
 }

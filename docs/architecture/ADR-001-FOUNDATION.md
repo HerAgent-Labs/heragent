@@ -1,5 +1,7 @@
 # ADR-001: Initial Technical Foundation
 
+**Implementation update (v0.2):** The present vertical slice uses a portable finance core, local web review, a stateless NestJS preview and a separately operated Testnet CLI adapter. Persistent workspace, approval and worker infrastructure remain planned. See [receipt protocol](../blockchain/RECEIPT_PROTOCOL.md).
+
 - **Status:** Accepted as the initial architectural direction; subject to revision as implementation evidence emerges.
 - **Date:** 2026-11-06
 - **Decision owners:** HerAgent maintainers
