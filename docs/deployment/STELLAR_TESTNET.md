@@ -2,7 +2,7 @@
 
 Run these steps against the updated working tree. Use a dedicated funded Testnet identity only; do not use Mainnet keys or send real funds. Commands shown use Bash/Git Bash. See the [Stellar CLI manual](https://developers.stellar.org/docs/tools/cli/stellar-cli) for installation, supported toolchain versions and current CLI options.
 
-These commands are a reproduction/acceptance guide. They were not executed against a live contract in the supplied development environment.
+These commands provide a reproducible acceptance guide. A maintainer completed a live Testnet demonstration in GitHub Codespaces. See the [recorded evidence](../testing/REVIEW_EVIDENCE.md).
 
 ## 1. Build and deploy a new receipt contract
 
